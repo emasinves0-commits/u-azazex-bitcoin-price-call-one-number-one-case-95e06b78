@@ -7,22 +7,26 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// The call, assembled from its auditable parts:
-// flush leg $59,565 -> $50,730 (range $8,835); 38.2% retrace = $3,375;
-// target = $50,730 + $3,375 = $54,105.
-const legHigh = 59565;
-const legLow = 50730;
-const legRange = legHigh - legLow; // 8835
-const retraceUsd = Math.round(legRange * 0.382); // 3375
-const target = legLow + retraceUsd; // 54105
+// The call, assembled from its auditable parts (revision, 4 Dec 2026):
+// quantum-panic flush $59,640 -> $50,855 on $2.64B liquidations;
+// Friday swept that low to $50,100 on half the volume and reclaimed it
+// (failed breakdown / double bottom). Neckline = Thursday close $52,853;
+// depth = $52,853 - $50,100 = $2,753; measured move = $52,853 + $2,753 = $55,606.
+const flushHigh = 59640;
+const flushLow = 50855;
+const sweepLow = 50100;
+const neckline = 52853;
+const depth = neckline - sweepLow; // 2753
+const target = neckline + depth; // 55606
 
 const usd = (n: number) => "$" + n.toLocaleString("en-US");
 
 const forecast = [
   `BTC/USD ${usd(target)} at 21:00 WIB (14:00 UTC), 5 Dec 2026.`,
-  `The quantum panic flushed ${usd(legHigh)}\u2192${usd(legLow)} with $2.64B liquidated and Fear & Greed at 6;`,
-  `38.2% of that ${usd(legRange)} leg is ${usd(retraceUsd)}, so short covering on thin Saturday books retraces to ${usd(legLow)}+${usd(retraceUsd)}=${usd(target)}.`,
-  `Wrong if ${usd(legLow)} breaks.`,
+  `Quantum panic flushed ${usd(flushHigh)}\u2192${usd(flushLow)} on $2.64B liquidations, Fear & Greed 6;`,
+  `Friday swept that low to ${usd(sweepLow)} on half the volume and reclaimed it.`,
+  `Neckline ${usd(neckline)}: ${usd(neckline)}+(${usd(neckline)}\u2212${usd(sweepLow)})=${usd(target)}.`,
+  `Wrong under ${usd(sweepLow)}.`,
 ].join(" ");
 
 // Gate self-check: the sealed scorer accepts only UTF-8 text of

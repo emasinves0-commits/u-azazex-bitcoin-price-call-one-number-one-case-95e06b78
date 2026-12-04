@@ -6,7 +6,7 @@
 
 A 280-character BTC/USD forecast for 21:00 WIB (14:00 UTC), 5 December 2026.
 
-**The call: $54,105.** The 3 Dec quantum-panic flush ran $59,565 → $50,730 ($2.64B liquidated, Fear & Greed at 6). A 38.2% retracement of that $8,835 leg is $3,375, so short covering on thin Saturday books retraces to $50,730 + $3,375 = $54,105. The call is wrong if $50,730 breaks.
+**The call: $55,606.** The quantum-panic flush ran $59,640 → $50,855 on $2.64B liquidations (Fear & Greed 6). On Friday the market swept that low to $50,100 on half the volume and reclaimed it — a failed breakdown. With the Thursday close $52,853 as neckline, the double bottom measures $52,853 + ($52,853 − $50,100) = $55,606. The call is wrong under $50,100.
 
 `main.ts` assembles the forecast from those auditable parts, self-checks the 1–280 character gate and the target hour, and writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt`.
 
