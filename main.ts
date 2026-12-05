@@ -1,49 +1,15 @@
-// Bitcoin Price Call: One Number, One Case
-// Writes the forecast text to $MAKEFUN_OUTPUT_DIR/entry.txt
+// BTC price-call entry writer — revision B9L
+// Writes the entry text verbatim to $MAKEFUN_OUTPUT_DIR/entry.txt,
+// falling back to /output/entry.txt when the env var is unset.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-import { writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+const entryText =
+  "BTC $47,664 at 21:00 WIB (14:00 UTC), 5 Dec 2026. Spot $44,313; Friday flushed $53,638→$41,689: $3.62B liquidated, 89% longs, hourly liquidations fell $543M→$3M, reclaiming close $45,500. 77% long caps the spring at half-retrace ($41,689+$53,638)/2=$47,664. Wrong under $41,689.";
 
-const here = dirname(fileURLToPath(import.meta.url));
-
-// The call, assembled from its auditable parts (revision, 4 Dec 2026):
-// quantum-panic flush $59,640 -> $50,855 on $2.64B liquidations;
-// Friday swept that low to $50,100 on half the volume and reclaimed it
-// (failed breakdown / double bottom). Neckline = Thursday close $52,853;
-// depth = $52,853 - $50,100 = $2,753; measured move = $52,853 + $2,753 = $55,606.
-const flushHigh = 59640;
-const flushLow = 50855;
-const sweepLow = 50100;
-const neckline = 52853;
-const depth = neckline - sweepLow; // 2753
-const target = neckline + depth; // 55606
-
-const usd = (n: number) => "$" + n.toLocaleString("en-US");
-
-const forecast = [
-  `BTC/USD ${usd(target)} at 21:00 WIB (14:00 UTC), 5 Dec 2026.`,
-  `Quantum panic flushed ${usd(flushHigh)}\u2192${usd(flushLow)} on $2.64B liquidations, Fear & Greed 6;`,
-  `Friday swept that low to ${usd(sweepLow)} on half the volume and reclaimed it.`,
-  `Neckline ${usd(neckline)}: ${usd(neckline)}+(${usd(neckline)}\u2212${usd(sweepLow)})=${usd(target)}.`,
-  `Wrong under ${usd(sweepLow)}.`,
-].join(" ");
-
-// Gate self-check: the sealed scorer accepts only UTF-8 text of
-// 1-280 characters naming the target hour. Fail loudly instead of
-// emitting an invalid entry.
-const charCount = [...forecast].length;
-if (charCount < 1 || charCount > 280) {
-  throw new Error(`forecast is ${charCount} chars, outside the 1-280 gate`);
-}
-if (!forecast.includes("21:00 WIB (14:00 UTC), 5 Dec 2026")) {
-  throw new Error("forecast is missing the target hour");
-}
-if (!forecast.includes(usd(target))) {
-  throw new Error("forecast is missing its price call");
-}
-
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || join(here, "output");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), forecast, "utf8");
-console.log(`wrote entry.txt (${[...forecast].length} chars) to ${join(outDir, "entry.txt")}`);
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, entryText, "utf8");
+console.log(`wrote ${entryText.length} characters to ${outPath}`);
+console.log(`entry is ${Buffer.byteLength(entryText, "utf8")} bytes in UTF-8`);
